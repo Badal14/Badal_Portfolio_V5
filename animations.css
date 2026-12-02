@@ -1,0 +1,98 @@
+/* Badal.dev V5 — optional motion layer. No JS or external dependencies. */
+:root {
+  --motion-ease: cubic-bezier(.2,.75,.2,1);
+  --glow: rgba(0,210,255,.18);
+  --lift-shadow: 0 18px 40px rgba(0,0,0,.36), 0 0 22px rgba(0,210,255,.10);
+}
+/* Depth and ambient light */
+.hero { isolation: isolate; }
+.hero::after {
+  content: ""; position: absolute; inset: -20%; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse at 75% 35%,rgba(0,210,255,.13),transparent 32%),
+              radial-gradient(ellipse at 28% 75%,rgba(129,140,248,.10),transparent 30%);
+  animation: ambient-drift 9s ease-in-out infinite alternate;
+}
+.hero::before { z-index: -1; }
+@keyframes ambient-drift { from { transform: translate3d(-2%,0,0) scale(1); } to { transform: translate3d(3%,-3%,0) scale(1.12); } }
+.hero-layout { perspective: 1400px; }
+.hero-copy > * { animation: intro-rise .65s var(--motion-ease) both; }
+.hero-copy > :nth-child(2) { animation-delay: .08s; }
+.hero-copy > :nth-child(3) { animation-delay: .16s; }
+.hero-copy > :nth-child(4) { animation-delay: .24s; }
+.hero-copy > :nth-child(5) { animation-delay: .30s; }
+.hero-copy > :nth-child(6) { animation-delay: .36s; }
+.hero-copy > :nth-child(7) { animation-delay: .42s; }
+.hero-copy > :nth-child(8) { animation-delay: .48s; }
+@keyframes intro-rise { from { opacity:0; translate:0 18px; } to { opacity:1; translate:0 0; } }
+.hero h1 .accent {
+  background: linear-gradient(100deg,#00d2ff 10%,#a0f4ff 42%,#00d2ff 65%,#818cf8 100%);
+  background-size: 230% 100%; color: transparent; background-clip: text; -webkit-background-clip: text;
+  animation: gradient-flow 6s ease-in-out infinite alternate;
+}
+@keyframes gradient-flow { from { background-position:0% 50%; } to { background-position:100% 50%; } }
+.status .dot { animation: status-pulse 2.8s ease-out infinite; }
+@keyframes status-pulse { 0%,100% { box-shadow:0 0 0 0 rgba(0,210,255,.35),0 0 10px var(--accent); } 55% { box-shadow:0 0 0 9px rgba(0,210,255,0),0 0 15px var(--accent); } }
+/* Profile card: layered 3D depth, no pointer tracking required */
+.identity { isolation:isolate; transform-style:preserve-3d; animation: intro-rise .85s .15s var(--motion-ease) both; }
+.identity::before {
+  content:""; position:absolute; inset:0; border-radius:inherit; z-index:-1; pointer-events:none;
+  background:linear-gradient(120deg,rgba(0,210,255,.11),transparent 42%,rgba(129,140,248,.08));
+}
+.identity .avatar { animation: avatar-float 5s ease-in-out infinite; transition: filter .35s ease, box-shadow .35s ease; }
+@keyframes avatar-float { 0%,100% { translate:0 0; } 50% { translate:0 -7px; } }
+/* All interactions use short transitions; text remains readable. */
+.panel { transition: transform .35s var(--motion-ease), border-color .3s ease, box-shadow .35s ease; }
+.project, .skill, .achieve { position:relative; }
+.project-art { position:relative; overflow:hidden; }
+.project-art::after {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(115deg,transparent 25%,rgba(154,244,255,.13) 49%,transparent 73%);
+  transform:translateX(-115%); transition:transform .8s var(--motion-ease);
+}
+.project-art .mark { transition: transform .4s var(--motion-ease), opacity .3s; }
+.media-image-link { overflow:hidden; }
+.media-image-link img { transition:transform .55s var(--motion-ease), filter .35s ease; transform-origin:center; }
+.media-slot { transition: border-color .25s ease, box-shadow .25s ease; }
+.tag { transition: color .2s, border-color .2s, background .2s, transform .25s var(--motion-ease); }
+.btn, .filter { transition: transform .25s var(--motion-ease), background .25s ease, border-color .25s ease, box-shadow .25s ease; }
+.btn.primary { background-image:linear-gradient(115deg,transparent,rgba(255,255,255,.22),transparent); background-size:240% 100%; background-position:100% 50%; transition:transform .25s var(--motion-ease), box-shadow .25s, background-position .55s; }
+.nav a:not(.btn) { position:relative; }
+.nav a:not(.btn)::after { content:""; position:absolute; left:0; right:0; bottom:-4px; height:2px; background:var(--accent); transform:scaleX(0); transform-origin:left; transition:transform .25s var(--motion-ease); }
+.nav a[aria-current="location"]::after, .nav a:focus-visible::after { transform:scaleX(1); }
+.section-head .eyebrow { display:flex; align-items:center; gap:10px; }
+.section-head .eyebrow::after { content:""; width:36px; height:1px; background:linear-gradient(90deg,var(--accent),transparent); }
+.field input, .field select, .field textarea { transition:border-color .25s ease, box-shadow .25s ease; }
+.field :is(input,select,textarea):focus { border-color:var(--accent); box-shadow:0 0 0 3px var(--glow); }
+.panel:focus-within { border-color:rgba(0,210,255,.55); }
+.project details[open] .case { animation: intro-rise .28s var(--motion-ease) both; }
+.btn:not(:disabled):active, .filter:active { transform:translateY(1px) scale(.98); }
+/* CSS-only scroll reveals: enhancement for browsers with view timelines. */
+@supports (animation-timeline: view()) {
+  .section-head { animation:section-reveal linear both; animation-timeline:view(); animation-range:entry 0% entry 100%; }
+  @keyframes section-reveal { from { opacity:.5; translate:0 15px; } to { opacity:1; translate:0 0; } }
+  .section-head:focus-within { animation:none; }
+}
+/* Hover tilt only on precise pointing devices; phones do not get sticky hover. */
+@media (hover:hover) and (pointer:fine) {
+  .identity:hover { transform:rotateX(3deg) rotateY(-5deg) translateY(-5px); box-shadow:var(--lift-shadow); border-color:rgba(0,210,255,.65); }
+  .identity:hover .avatar { filter:brightness(1.08); box-shadow:0 0 34px rgba(0,210,255,.28); }
+  .project:hover { transform:perspective(1400px) translateY(-5px) rotateX(1deg); border-color:rgba(0,210,255,.65); box-shadow:var(--lift-shadow); }
+  .project:hover .project-art::after { transform:translateX(115%); }
+  .project:hover .project-art .mark { transform:translateY(-3px) scale(1.06); opacity:.95; }
+  .skill:hover, .achieve:hover { transform:perspective(900px) translateY(-5px) rotateX(3deg) rotateY(-2deg); border-color:rgba(0,210,255,.55); box-shadow:var(--lift-shadow); }
+  .timeline .panel:hover, .about-copy:hover { transform:translateY(-3px); box-shadow:var(--lift-shadow); }
+  .media-slot:hover { border-color:rgba(0,210,255,.6); box-shadow:0 0 16px var(--glow); }
+  .media-image-link:hover img { transform:scale(1.035); filter:brightness(1.04); }
+  .tag:hover { transform:translateY(-2px); color:#e0fbff; border-color:var(--accent); background:#0e2535; }
+  .btn:not(:disabled):hover, .filter:hover { transform:translateY(-2px); box-shadow:0 5px 18px var(--glow); }
+  .btn.primary:not(:disabled):hover { background-position:0% 50%; box-shadow:0 0 20px rgba(0,210,255,.28); }
+  .nav a:not(.btn):hover::after { transform:scaleX(1); }
+}
+/* Smaller screens: reduce continuous motion and avoid extra 3D layers. */
+@media (max-width:760px) { .identity { transform-style:flat; } .hero::after { animation:none; } .identity .avatar { animation:none; } }
+/* Respect OS accessibility settings and preserve static visual styling. */
+@media (prefers-reduced-motion:reduce) {
+  *, *::before, *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+  .identity:hover,.project:hover,.skill:hover,.achieve:hover,.timeline .panel:hover,.about-copy:hover,.media-image-link:hover img,.tag:hover,.btn:hover,.filter:hover { transform:none !important; }
+  .hero h1 .accent { color:var(--accent); background:none; }
+}
