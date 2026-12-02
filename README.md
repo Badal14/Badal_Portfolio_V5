@@ -1,4 +1,5 @@
-# Badal.dev — Live portfolio (V5)
+# Badal.dev — Live portfolio (V5) 
+badal-portfolio-14.netlify.app
 
 ## Run locally
 Extract the ZIP. Open this folder in VS Code. Open index.html, or run `python -m http.server 8000` and visit http://localhost:8000. All screenshots and PDFs are included. The contact form deliberately does not send from localhost or file preview.
